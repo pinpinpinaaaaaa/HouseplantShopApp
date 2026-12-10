@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 // Redux slice that holds every plant added to the shopping cart.
-// Each item: { name, image, description, cost, quantity }
+// Each item: { id, name, image, cost, quantity }
 export const CartSlice = createSlice({
   name: 'cart',
   initialState: {
@@ -10,22 +10,24 @@ export const CartSlice = createSlice({
   reducers: {
     // Add a plant to the cart, or bump its quantity if it is already there
     addItem: (state, action) => {
-      const { name, image, description, cost } = action.payload;
-      const existingItem = state.items.find((item) => item.name === name);
+      const { id, name, image, cost } = action.payload;
+      const existingItem = state.items.find((item) => item.id === id);
       if (existingItem) {
         existingItem.quantity++;
       } else {
-        state.items.push({ name, image, description, cost, quantity: 1 });
+        state.items.push({ id, name, image, cost, quantity: 1 });
       }
     },
-    // Remove a plant type from the cart entirely (payload: plant name)
+    // Remove a plant type from the cart entirely (payload: plant id)
     removeItem: (state, action) => {
-      state.items = state.items.filter((item) => item.name !== action.payload);
+      state.items = state.items.filter((item) => item.id !== action.payload);
     },
-    // Set the quantity of a plant type (payload: { name, quantity })
+    // Set the quantity of a plant type (payload: { id, quantity }).
+    // Anything that is not a whole number of at least 1 is ignored.
     updateQuantity: (state, action) => {
-      const { name, quantity } = action.payload;
-      const itemToUpdate = state.items.find((item) => item.name === name);
+      const { id, quantity } = action.payload;
+      if (!Number.isInteger(quantity) || quantity < 1) return;
+      const itemToUpdate = state.items.find((item) => item.id === id);
       if (itemToUpdate) {
         itemToUpdate.quantity = quantity;
       }

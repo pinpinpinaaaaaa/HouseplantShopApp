@@ -1,14 +1,13 @@
-import React from 'react';
 import './AboutUs.css';
 
 function AboutUs() {
   return (
     <div className="about-us-container">
-      <p className="about-us-description">About Paradise Nursery</p>
+      <h2 className="about-us-description">About Paradise Nursery</h2>
       <p className="about-us-content">
-        Paradise Nursery sells houseplants grown in our own greenhouse. We stock plants that clean
-        indoor air, plants with a strong scent, plants that keep insects away and plants that
-        survive with little care.
+        Paradise Nursery sells houseplants grown in our own greenhouse. We stock leafy
+        foliage plants, plants with a strong scent, plants traditionally grown to keep insects away
+        and plants that survive with little care.
       </p>
       <p className="about-us-content">
         We check every plant for pests and root health before we pack it. Each order comes with a
