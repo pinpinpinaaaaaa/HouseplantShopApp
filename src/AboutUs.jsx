@@ -1,9 +1,9 @@
 import './AboutUs.css';
 
-function AboutUs() {
+function AboutUs({ heading: Heading = 'h2' }) {
   return (
     <div className="about-us-container">
-      <h2 className="about-us-description">About Paradise Nursery</h2>
+      <Heading className="about-us-description">About Paradise Nursery</Heading>
       <p className="about-us-content">
         Paradise Nursery sells houseplants grown in our own greenhouse. We stock leafy
         foliage plants, plants with a strong scent, plants traditionally grown to keep insects away

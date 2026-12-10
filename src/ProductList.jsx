@@ -1,127 +1,194 @@
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { addItem } from './CartSlice';
-import CartItem from './CartItem';
-import PlantImage from './components/PlantImage';
-import plantsArray from './data/plants';
-import { formatPrice, formatTotal } from './utils/format';
+import { Link, NavLink, useSearchParams } from 'react-router-dom';
+import { addItem, selectCartItems, selectTotalQuantity } from './CartSlice';
+import { selectWishlistIds } from './WishlistSlice';
+import PlantCard from './components/PlantCard';
+import plantsArray, { allPlants } from './data/plants';
+import usePageTitle from './utils/usePageTitle';
 import './ProductList.css';
 
-function ProductList({ onHomeClick }) {
-  const [showCart, setShowCart] = useState(false);
+// Navbar shown on every page except the landing page
+export function Navbar() {
+  const totalQuantity = useSelector(selectTotalQuantity);
+  const wishlistCount = useSelector(selectWishlistIds).length;
+
+  return (
+    <nav className="navbar" aria-label="Main">
+      <Link to="/" className="navbar-brand">
+        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="navbar-logo" />
+        <span>
+          <span className="navbar-title">Paradise Nursery</span>
+          <i className="navbar-tagline">Where Green Meets Serenity</i>
+        </span>
+      </Link>
+      <ul className="navbar-links">
+        <li>
+          <NavLink to="/" end>
+            Home
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/plants">Plants</NavLink>
+        </li>
+        <li>
+          <NavLink to="/about">About</NavLink>
+        </li>
+        <li>
+          <NavLink to="/wishlist">Wishlist ({wishlistCount})</NavLink>
+        </li>
+      </ul>
+      <NavLink
+        to="/cart"
+        className="cart-link"
+        aria-label={`Cart, ${totalQuantity} ${totalQuantity === 1 ? 'item' : 'items'}`}
+      >
+        <svg className="cart-icon" viewBox="0 0 256 256" aria-hidden="true">
+          <circle cx="80" cy="216" r="12"></circle>
+          <circle cx="184" cy="216" r="12"></circle>
+          <path
+            d="M42.3,72H221.7l-26.4,92.4A15.9,15.9,0,0,1,179.9,176H84.1a15.9,15.9,0,0,1-15.4-11.6L32.5,37.8A8,8,0,0,0,24.8,32H8"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          ></path>
+        </svg>
+        <span className="cart-count">{totalQuantity}</span>
+      </NavLink>
+    </nav>
+  );
+}
+
+const SORTS = {
+  'price-asc': { label: 'Price: low to high', compare: (a, b) => a.cost - b.cost },
+  'price-desc': { label: 'Price: high to low', compare: (a, b) => b.cost - a.cost },
+  name: { label: 'Name: A to Z', compare: (a, b) => a.name.localeCompare(b.name) },
+};
+
+const shortName = (category) => category.replace(' Plants', '');
+
+function ProductList() {
+  usePageTitle('Plants');
   const dispatch = useDispatch();
-  const cartItems = useSelector((state) => state.cart.items);
+  const cartItems = useSelector(selectCartItems);
+  const searchRef = useRef(null);
 
-  // Total number of plants in the cart, shown on the cart icon
-  const totalQuantity = cartItems.reduce((total, item) => total + item.quantity, 0);
+  // Filters live in the URL, so Back and shared links keep them
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get('q') ?? '';
+  const category = searchParams.get('category') ?? '';
+  const sort = searchParams.get('sort') ?? '';
 
-  const totalAmount = cartItems.reduce((total, item) => total + item.cost * item.quantity, 0);
+  const setFilter = (key, value) => {
+    const params = new URLSearchParams(searchParams);
+    if (value) params.set(key, value);
+    else params.delete(key);
+    setSearchParams(params, { replace: true });
+  };
+
+  // The search box is uncontrolled so typing never lags behind the URL.
+  // Refill it when the URL changes some other way (Clear filters, navbar link).
+  useEffect(() => {
+    if (document.activeElement !== searchRef.current) searchRef.current.value = query;
+  }, [query]);
 
   // A plant counts as "added" while it is in the cart, so its button stays disabled
   const isInCart = (plantId) => cartItems.some((item) => item.id === plantId);
-
-  const openPage = (cart) => {
-    setShowCart(cart);
-    window.scrollTo(0, 0);
-  };
 
   const handleAddToCart = (plant) => {
     dispatch(addItem(plant));
   };
 
+  const matches = allPlants.filter(
+    (plant) =>
+      plant.name.toLowerCase().includes(query.trim().toLowerCase()) &&
+      (!category || shortName(plant.category) === category)
+  );
+
+  // Sorted: one list. Not sorted: one section per category.
+  const sections = SORTS[sort]
+    ? [{ title: SORTS[sort].label, plants: [...matches].sort(SORTS[sort].compare) }]
+    : plantsArray.map(({ category: title }) => ({
+        title,
+        plants: matches.filter((plant) => plant.category === title),
+      }));
+
   return (
-    <div>
-      <nav className="navbar" aria-label="Main">
-        <button className="navbar-brand" onClick={onHomeClick}>
-          <img
-            src={`${import.meta.env.BASE_URL}logo.svg`}
-            alt=""
-            className="navbar-logo"
-          />
-          <span>
-            <span className="navbar-title">Paradise Nursery</span>
-            <i className="navbar-tagline">Where Green Meets Serenity</i>
-          </span>
-        </button>
-        <ul className="navbar-links">
-          <li>
-            <button onClick={onHomeClick}>Home</button>
-          </li>
-          <li>
-            <button aria-current={showCart ? undefined : 'page'} onClick={() => openPage(false)}>
-              Plants
-            </button>
-          </li>
-          <li>
+    <div className="page">
+      <h1 className="page-title">Our Plants</h1>
+
+      <div className="filters" role="search">
+        <div className="filter-fields">
+          <label className="field">
+            <span>Search</span>
+            <input
+              ref={searchRef}
+              type="search"
+              placeholder="Plant name"
+              defaultValue={query}
+              onChange={(e) => setFilter('q', e.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span>Sort by</span>
+            <select value={SORTS[sort] ? sort : ''} onChange={(e) => setFilter('sort', e.target.value)}>
+              <option value="">Category</option>
+              {Object.entries(SORTS).map(([value, { label }]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="chips" role="group" aria-label="Filter by category">
+          <button className="chip" aria-pressed={!category} onClick={() => setFilter('category', '')}>
+            All
+          </button>
+          {plantsArray.map(({ category: title }) => (
             <button
-              className="cart-link"
-              aria-current={showCart ? 'page' : undefined}
-              onClick={() => openPage(true)}
-              aria-label={`Cart, ${totalQuantity} ${totalQuantity === 1 ? 'item' : 'items'}`}
+              key={title}
+              className="chip"
+              aria-pressed={category === shortName(title)}
+              onClick={() => setFilter('category', shortName(title))}
             >
-              <svg className="cart-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
-                <rect width="156" height="156" fill="none"></rect>
-                <circle cx="80" cy="216" r="12"></circle>
-                <circle cx="184" cy="216" r="12"></circle>
-                <path
-                  d="M42.3,72H221.7l-26.4,92.4A15.9,15.9,0,0,1,179.9,176H84.1a15.9,15.9,0,0,1-15.4-11.6L32.5,37.8A8,8,0,0,0,24.8,32H8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                ></path>
-              </svg>
-              <span className="cart-count">{totalQuantity}</span>
+              {shortName(title)}
             </button>
-          </li>
-        </ul>
-      </nav>
-
-      <p className="visually-hidden" role="status">
-        Cart: {totalQuantity} {totalQuantity === 1 ? 'item' : 'items'}, total{' '}
-        {formatTotal(totalAmount)}
-      </p>
-
-      {!showCart ? (
-        <main className="product-grid">
-          <h1 className="page-title">Our Plants</h1>
-          {plantsArray.map((category) => (
-            <section key={category.category} className="category-section">
-              <h2 className="category-title">{category.category}</h2>
-              <div className="product-list">
-                {category.plants.map((plant) => {
-                  const added = isInCart(plant.id);
-                  return (
-                    <div className="product-card" key={plant.id}>
-                      <PlantImage
-                        className="product-image"
-                        src={plant.image}
-                        alt={plant.name}
-                        width={280}
-                        height={200}
-                      />
-                      <h3 className="product-title">{plant.name}</h3>
-                      <div className="product-description">{plant.description}</div>
-                      <div className="product-price">{formatPrice(plant.cost)}</div>
-                      <button
-                        className={`product-button ${added ? 'added-to-cart' : ''}`}
-                        onClick={() => handleAddToCart(plant)}
-                        disabled={added}
-                        aria-label={added ? `${plant.name} added to cart` : `Add to Cart: ${plant.name}`}
-                      >
-                        {added ? 'Added to Cart' : 'Add to Cart'}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
           ))}
-        </main>
-      ) : (
-        <CartItem onContinueShopping={() => openPage(false)} />
+        </div>
+        <p className="result-count" role="status">
+          {matches.length === 1 ? '1 plant' : `${matches.length} plants`}
+        </p>
+      </div>
+
+      {matches.length === 0 && (
+        <div className="empty-state">
+          <h2>No plants found</h2>
+          <p>Try another name or category.</p>
+          <button className="btn" onClick={() => setSearchParams({}, { replace: true })}>
+            Clear filters
+          </button>
+        </div>
       )}
+
+      {sections
+        .filter(({ plants }) => plants.length > 0)
+        .map(({ title, plants }) => (
+          <section key={title} className="category-section">
+            <h2 className="category-title">{title}</h2>
+            <div className="product-list">
+              {plants.map((plant) => (
+                <PlantCard
+                  key={plant.id}
+                  plant={plant}
+                  added={isInCart(plant.id)}
+                  onAddToCart={handleAddToCart}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
     </div>
   );
 }

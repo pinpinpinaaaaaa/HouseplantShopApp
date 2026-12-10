@@ -16,3 +16,14 @@
   line-height: 1.7;
   margin-bottom: 14px;
 }
+
+/* On its own page, outside the dark landing photo */
+.about-page .about-us-container {
+  margin: 0 auto;
+  color: var(--text);
+}
+
+.about-page .about-us-description {
+  font-size: 2rem;
+  color: var(--accent);
+}

@@ -1,25 +1,34 @@
 import { useSelector, useDispatch } from 'react-redux';
-import { removeItem, updateQuantity } from './CartSlice';
+import { useNavigate } from 'react-router-dom';
+import {
+  removeItem,
+  updateQuantity,
+  selectCartItems,
+  selectTotalAmount,
+  selectTotalQuantity,
+} from './CartSlice';
 import PlantImage from './components/PlantImage';
+import usePageTitle from './utils/usePageTitle';
 import { formatPrice, formatTotal } from './utils/format';
 import './CartItem.css';
 
-const CartItem = ({ onContinueShopping }) => {
-  const cart = useSelector((state) => state.cart.items);
+const CartItem = () => {
+  usePageTitle('Shopping Cart');
+  const cart = useSelector(selectCartItems);
+  const totalPlants = useSelector(selectTotalQuantity);
+  const totalAmount = useSelector(selectTotalAmount);
   const dispatch = useDispatch();
-
-  // Total number of plants in the cart
-  const totalPlants = cart.reduce((total, item) => total + item.quantity, 0);
-
-  // Total cost of all items in the cart
-  const calculateTotalAmount = () =>
-    cart.reduce((total, item) => total + item.cost * item.quantity, 0);
+  const navigate = useNavigate();
 
   // Total cost for one plant type (unit price x quantity)
   const calculateTotalCost = (item) => item.cost * item.quantity;
 
+  const handleContinueShopping = () => {
+    navigate('/plants');
+  };
+
   const handleCheckoutShopping = () => {
-    alert('Coming Soon');
+    navigate('/checkout');
   };
 
   const handleIncrement = (item) => {
@@ -39,7 +48,7 @@ const CartItem = ({ onContinueShopping }) => {
   };
 
   return (
-    <main className="cart-container">
+    <div className="cart-container">
       <h1 className="cart-heading">Shopping Cart</h1>
       <div className="cart-summary">
         <div className="cart-summary-box">
@@ -48,7 +57,7 @@ const CartItem = ({ onContinueShopping }) => {
         </div>
         <div className="cart-summary-box">
           <span className="cart-summary-label">Total Cart Amount</span>
-          <span className="cart-summary-value">{formatTotal(calculateTotalAmount())}</span>
+          <span className="cart-summary-value">{formatTotal(totalAmount)}</span>
         </div>
       </div>
 
@@ -100,7 +109,7 @@ const CartItem = ({ onContinueShopping }) => {
       )}
 
       <div className="continue_shopping_btn">
-        <button className="get-started-button" onClick={onContinueShopping}>
+        <button className="get-started-button" onClick={handleContinueShopping}>
           Continue Shopping
         </button>
         <button
@@ -111,7 +120,7 @@ const CartItem = ({ onContinueShopping }) => {
           Checkout
         </button>
       </div>
-    </main>
+    </div>
   );
 };
 

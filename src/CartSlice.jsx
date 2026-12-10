@@ -32,9 +32,22 @@ export const CartSlice = createSlice({
         itemToUpdate.quantity = quantity;
       }
     },
+    // Empty the cart after an order is confirmed
+    clearCart: (state) => {
+      state.items = [];
+    },
   },
 });
 
-export const { addItem, removeItem, updateQuantity } = CartSlice.actions;
+export const { addItem, removeItem, updateQuantity, clearCart } = CartSlice.actions;
+
+// Selectors shared by the navbar, cart and checkout
+export const selectCartItems = (state) => state.cart.items;
+
+export const selectTotalQuantity = (state) =>
+  state.cart.items.reduce((total, item) => total + item.quantity, 0);
+
+export const selectTotalAmount = (state) =>
+  state.cart.items.reduce((total, item) => total + item.cost * item.quantity, 0);
 
 export default CartSlice.reducer;

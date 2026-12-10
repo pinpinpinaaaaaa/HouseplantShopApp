@@ -1,5 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import cartReducer from './CartSlice';
+import wishlistReducer from './WishlistSlice';
+import toastReducer from './ToastSlice';
 import { findPlantById } from './data/plants';
 import { loadFromStorage, saveToStorage } from './utils/storage';
 
@@ -21,21 +23,35 @@ const loadCartItems = () => {
   return items;
 };
 
+const loadWishlist = () => {
+  const saved = loadFromStorage('wishlist');
+  if (!Array.isArray(saved)) return [];
+  return [...new Set(saved)].filter((id) => findPlantById(id));
+};
+
 const store = configureStore({
   reducer: {
     cart: cartReducer,
+    wishlist: wishlistReducer,
+    toast: toastReducer,
   },
   preloadedState: {
     cart: { items: loadCartItems() },
+    wishlist: { ids: loadWishlist() },
   },
 });
 
-let savedItems = store.getState().cart.items;
+// Save each slice only when it changed
+let saved = store.getState();
 store.subscribe(() => {
-  const { items } = store.getState().cart;
-  if (items === savedItems) return;
-  savedItems = items;
-  saveToStorage('cart', items.map(({ id, quantity }) => ({ id, quantity })));
+  const state = store.getState();
+  if (state.cart !== saved.cart) {
+    saveToStorage('cart', state.cart.items.map(({ id, quantity }) => ({ id, quantity })));
+  }
+  if (state.wishlist !== saved.wishlist) {
+    saveToStorage('wishlist', state.wishlist.ids);
+  }
+  saved = state;
 });
 
 export default store;
