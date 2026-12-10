@@ -7,7 +7,7 @@
 ![Vite 8](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 ![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-222222?logo=githubpages&logoColor=white)
 
-**Live demo:** LIVE_DEMO_URL
+**Live demo:** [LIVE_DEMO_URL](https://pinpinpinaaaaaa.github.io/HouseplantShopApp/)
 
 ## Screenshots
 
