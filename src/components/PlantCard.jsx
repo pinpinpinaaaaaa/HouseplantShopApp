@@ -25,7 +25,7 @@ function PlantCard({ plant, added, onAddToCart, heading: Heading = 'h3' }) {
       <p className="product-description">{plant.description}</p>
       <div className="product-price">{formatPrice(plant.cost)}</div>
       <button
-        className="product-button"
+        className="btn product-button"
         onClick={() => onAddToCart(plant)}
         disabled={added}
         aria-label={added ? `${plant.name} added to cart` : `Add to Cart: ${plant.name}`}

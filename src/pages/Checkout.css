@@ -6,13 +6,6 @@
   gap: 24px;
 }
 
-.panel {
-  padding: 24px;
-  background-color: var(--surface);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
 .panel h2 {
   margin: 0 0 16px;
 }
@@ -25,11 +18,11 @@
   margin: 0;
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--danger-text);
+  color: var(--price);
 }
 
 .field [aria-invalid] {
-  border-color: var(--danger-text);
+  border-color: var(--price);
 }
 
 .checkout-note {

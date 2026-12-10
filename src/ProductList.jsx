@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, NavLink, useSearchParams } from 'react-router-dom';
 import { addItem, selectCartItems, selectTotalQuantity } from './CartSlice';
 import { selectWishlistIds } from './WishlistSlice';
 import PlantCard from './components/PlantCard';
 import plantsArray, { allPlants } from './data/plants';
+import useTheme from './utils/useTheme';
 import usePageTitle from './utils/usePageTitle';
 import './ProductList.css';
 
@@ -12,9 +13,21 @@ import './ProductList.css';
 export function Navbar() {
   const totalQuantity = useSelector(selectTotalQuantity);
   const wishlistCount = useSelector(selectWishlistIds).length;
+  const [theme, toggleTheme] = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape' && menuOpen) {
+      closeMenu();
+      menuButtonRef.current.focus();
+    }
+  };
 
   return (
-    <nav className="navbar" aria-label="Main">
+    <nav className="navbar" aria-label="Main" onKeyDown={handleKeyDown}>
       <Link to="/" className="navbar-brand">
         <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="navbar-logo" />
         <span>
@@ -22,25 +35,44 @@ export function Navbar() {
           <i className="navbar-tagline">Where Green Meets Serenity</i>
         </span>
       </Link>
-      <ul className="navbar-links">
+      <ul id="menu" className={`navbar-links ${menuOpen ? 'open' : ''}`}>
         <li>
-          <NavLink to="/" end>
+          <NavLink to="/" end onClick={closeMenu}>
             Home
           </NavLink>
         </li>
         <li>
-          <NavLink to="/plants">Plants</NavLink>
+          <NavLink to="/plants" onClick={closeMenu}>Plants</NavLink>
         </li>
         <li>
-          <NavLink to="/about">About</NavLink>
+          <NavLink to="/about" onClick={closeMenu}>About</NavLink>
         </li>
         <li>
-          <NavLink to="/wishlist">Wishlist ({wishlistCount})</NavLink>
+          <NavLink to="/wishlist" onClick={closeMenu}>
+            Wishlist ({wishlistCount})
+          </NavLink>
+        </li>
+        <li>
+          <button
+            className="nav-button"
+            aria-label="Dark mode"
+            aria-pressed={theme === 'dark'}
+            onClick={toggleTheme}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {theme === 'dark' ? (
+                <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+              ) : (
+                <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" />
+              )}
+            </svg>
+          </button>
         </li>
       </ul>
       <NavLink
         to="/cart"
         className="cart-link"
+        onClick={closeMenu}
         aria-label={`Cart, ${totalQuantity} ${totalQuantity === 1 ? 'item' : 'items'}`}
       >
         <svg className="cart-icon" viewBox="0 0 256 256" aria-hidden="true">
@@ -56,6 +88,18 @@ export function Navbar() {
         </svg>
         <span className="cart-count">{totalQuantity}</span>
       </NavLink>
+      <button
+        ref={menuButtonRef}
+        className="nav-button menu-button"
+        aria-label="Menu"
+        aria-expanded={menuOpen}
+        aria-controls="menu"
+        onClick={() => setMenuOpen(!menuOpen)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={menuOpen ? 'M5 5l14 14M19 5 5 19' : 'M3 6h18M3 12h18M3 18h18'} />
+        </svg>
+      </button>
     </nav>
   );
 }

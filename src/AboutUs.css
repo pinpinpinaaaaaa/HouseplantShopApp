@@ -1,29 +1,25 @@
+/* Inherits its text color: white on the landing photo, normal on /about */
 .about-us-container {
   max-width: 560px;
-  color: #ffffff;
-  text-align: left;
+}
+
+.about-page .about-us-container {
+  margin: 0 auto;
 }
 
 .about-us-description {
+  margin: 0 0 18px;
   font-size: 1.6rem;
-  font-weight: 700;
-  margin-bottom: 18px;
   color: #c8f7c5;
-}
-
-.about-us-content {
-  font-size: 1.05rem;
-  line-height: 1.7;
-  margin-bottom: 14px;
-}
-
-/* On its own page, outside the dark landing photo */
-.about-page .about-us-container {
-  margin: 0 auto;
-  color: var(--text);
 }
 
 .about-page .about-us-description {
   font-size: 2rem;
   color: var(--accent);
+}
+
+.about-us-content {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  line-height: 1.7;
 }

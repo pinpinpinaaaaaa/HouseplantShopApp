@@ -1,17 +1,46 @@
+/* ---------- Design tokens ---------- */
 :root {
+  color-scheme: light;
   --bg: #f4f8f4;
   --surface: #ffffff;
   --text: #1f2d1f;
   --muted: #5b6b5b;
   --border: #7a8a7a;
+  --accent: #2e7d32;
+  --price: #c62828;
   --primary: #2e7d32;
   --primary-hover: #1b5e20;
-  --accent: #2e7d32;
-  --danger-text: #c62828;
+  --dark: #1f2d1f;
+  --dark-hover: #000000;
+  --danger: #c62828;
+  --danger-hover: #8e0000;
+  --neutral: #616161;
+  --on-color: #ffffff;
+  --focus: #0b57d0;
   --radius: 12px;
+  --radius-small: 8px;
   --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --shadow-hover: 0 8px 22px rgba(0, 0, 0, 0.16);
+  --ease: 0.2s ease;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121a14;
+  --surface: #1e2a20;
+  --text: #e8f1e8;
+  --muted: #aebcae;
+  --border: #7f917f;
+  --accent: #81c784;
+  --price: #ff9e94;
+  --dark: #3c4f3e;
+  --dark-hover: #4a614c;
+  --focus: #ffd54f;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow-hover: 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Base ---------- */
 * {
   box-sizing: border-box;
 }
@@ -19,48 +48,31 @@
 body {
   margin: 0;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f4f8f4;
-  color: #1f2d1f;
+  color: var(--text);
+  background-color: var(--bg);
+  transition: background-color var(--ease);
 }
 
 button {
-  font-family: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 :focus-visible {
-  outline: 3px solid #ffb300;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 main:focus {
   outline: none;
 }
 
-.skip-link {
-  position: fixed;
-  top: -100px;
-  left: 16px;
-  z-index: 40;
-}
-
-.skip-link:focus {
-  top: 8px;
-}
-
+/* ---------- Page layout ---------- */
 .page {
   max-width: 1200px;
   margin: 0 auto;
   padding: 24px 16px 48px;
+  animation: page-in 0.3s ease;
 }
 
 .page-title {
@@ -74,33 +86,69 @@ main:focus {
   text-align: center;
 }
 
+.panel,
+.product-card,
+.cart-item,
+.cart-summary-box {
+  padding: 16px;
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel {
+  padding: 24px;
+}
+
+/* ---------- Buttons and links ---------- */
 .btn {
   display: inline-block;
   padding: 12px 28px;
   font-size: 1rem;
   font-weight: 600;
-  color: #ffffff;
+  text-align: center;
   text-decoration: none;
+  color: var(--on-color);
   background-color: var(--primary);
   border: none;
   border-radius: 30px;
-  cursor: pointer;
+  transition: background-color var(--ease), transform var(--ease);
 }
 
 .btn:hover:not(:disabled) {
   background-color: var(--primary-hover);
+  transform: translateY(-2px);
 }
 
 .btn:disabled {
-  background-color: #616161;
+  background-color: var(--neutral);
   cursor: not-allowed;
 }
 
-.text-link {
-  color: var(--accent);
-  font-weight: 600;
+.btn-dark {
+  background-color: var(--dark);
 }
 
+.btn-dark:hover:not(:disabled) {
+  background-color: var(--dark-hover);
+}
+
+.btn-danger {
+  padding: 6px 16px;
+  background-color: var(--danger);
+  border-radius: var(--radius-small);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--danger-hover);
+}
+
+.text-link {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ---------- Form fields ---------- */
 .field {
   display: flex;
   flex-direction: column;
@@ -118,5 +166,44 @@ main:focus {
   color: var(--text);
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-small);
+}
+
+/* ---------- Accessibility ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 40;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+/* ---------- Motion ---------- */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

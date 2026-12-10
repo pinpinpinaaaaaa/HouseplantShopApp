@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Paradise Nursery: a houseplant shop built with React and Redux Toolkit."
+    />
+    <script>
+      // Set the theme before the first paint, so dark mode does not flash white
+      (function () {
+        var theme;
+        try {
+          theme = JSON.parse(localStorage.getItem('paradise-nursery:theme'));
+        } catch (e) {}
+        if (theme !== 'dark' && theme !== 'light') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <title>Paradise Nursery</title>
   </head>
   <body>

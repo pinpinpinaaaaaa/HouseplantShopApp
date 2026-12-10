@@ -48,8 +48,8 @@ const CartItem = () => {
   };
 
   return (
-    <div className="cart-container">
-      <h1 className="cart-heading">Shopping Cart</h1>
+    <div className="page cart-container">
+      <h1 className="page-title">Shopping Cart</h1>
       <div className="cart-summary">
         <div className="cart-summary-box">
           <span className="cart-summary-label">Total Plants</span>
@@ -62,7 +62,7 @@ const CartItem = () => {
       </div>
 
       {cart.length === 0 ? (
-        <p className="cart-empty">Your cart is empty.</p>
+        <p className="empty-state">Your cart is empty.</p>
       ) : (
         <div className="cart-items">
           {cart.map((item) => (
@@ -96,7 +96,7 @@ const CartItem = () => {
                 </div>
                 <div className="cart-item-total">Total: {formatTotal(calculateTotalCost(item))}</div>
                 <button
-                  className="cart-item-delete"
+                  className="btn btn-danger"
                   onClick={() => handleRemove(item)}
                   aria-label={`Delete ${item.name}`}
                 >
@@ -109,11 +109,11 @@ const CartItem = () => {
       )}
 
       <div className="continue_shopping_btn">
-        <button className="get-started-button" onClick={handleContinueShopping}>
+        <button className="btn" onClick={handleContinueShopping}>
           Continue Shopping
         </button>
         <button
-          className="get-started-button1"
+          className="btn btn-dark"
           onClick={handleCheckoutShopping}
           disabled={cart.length === 0}
         >
